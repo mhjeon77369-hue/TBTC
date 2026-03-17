@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Share2, Copy, Check, Twitter, MessageCircle, Link2 } from 'lucide-react';
+import { Share2, Copy, Check, Twitter, MessageCircle } from 'lucide-react';
 
 interface ShareRewardProps {
   userAddress: string;

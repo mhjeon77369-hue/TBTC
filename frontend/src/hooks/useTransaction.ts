@@ -23,28 +23,20 @@ export function useTransaction() {
         throw new Error('MetaMask not found');
       }
 
-      const provider = new ethers.BrowserProvider(window.ethereum);
+      const provider = new ethers.BrowserProvider(window.ethereum as any);
       const signer = await provider.getSigner();
       const userAddress = await signer.getAddress();
 
-      // Call backend to get transaction data
       const txDataRes = await fetch('http://localhost:3000/api/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userAddress,
-          strategyId,
-          strategyData
-        })
+        body: JSON.stringify({ userAddress, strategyId, strategyData })
       });
 
-      if (!txDataRes.ok) {
-        throw new Error('Failed to prepare transaction');
-      }
+      if (!txDataRes.ok) throw new Error('Failed to prepare transaction');
 
       const { data: txData } = await txDataRes.json();
 
-      // Sign and send transaction
       const tx = await signer.sendTransaction({
         to: txData.to,
         data: txData.data,
@@ -61,11 +53,7 @@ export function useTransaction() {
     } catch (err: any) {
       const message = err.message || 'Transaction failed';
       setTxError(message);
-      return {
-        hash: '',
-        status: 'failed',
-        message
-      };
+      return { hash: '', status: 'failed', message };
     } finally {
       setTxLoading(false);
     }
